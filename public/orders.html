@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders | PharmaCare</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .page-title { margin: 2rem 0 1.5rem; }
+    .order-card { background:var(--card-bg); border-radius:var(--radius); padding:1.5rem; margin-bottom:1.5rem; box-shadow:var(--shadow); }
+    .order-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; padding-bottom:1rem; border-bottom:1px solid var(--border-color); }
+    .order-id    { font-weight:700; font-size:1.1rem; }
+    .order-date  { color:var(--text-light); font-size:.9rem; }
+    .order-status{ padding:.25rem .75rem; border-radius:99px; font-size:.85rem; font-weight:600; text-transform:capitalize; background:#d1fae5; color:#065f46; }
+    .order-item  { display:flex; justify-content:space-between; padding:.4rem 0; }
+    .order-total { font-weight:700; font-size:1.1rem; text-align:right; margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border-color); }
+    .empty-state { text-align:center; padding:5rem 1rem; color:var(--text-light); }
+    .empty-state i { font-size:3rem; margin-bottom:1rem; display:block; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container nav-container">
+      <a href="index.html" class="logo"><i class="fa-solid fa-notes-medical"></i> PharmaCare</a>
+      <nav><ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html">Products</a></li>
+      </ul></nav>
+      <a href="cart.html" class="cart-icon"><i class="fa-solid fa-cart-shopping fa-lg"></i><span id="cart-count" class="cart-count" style="display:none">0</span></a>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title section-title">My Orders</h1>
+    <div id="orders-container"><p style="color:var(--text-light)">Loading...</p></div>
+  </main>
+
+  <script src="js/products.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      updateNav();
+      if (!isLoggedIn()) { window.location.href = 'login.html'; return; }
+
+      const res    = await fetch('/api/orders/my', { headers: authHeaders() });
+      const orders = await res.json();
+      const el     = document.getElementById('orders-container');
+
+      if (!orders.length) {
+        el.innerHTML = `<div class="empty-state"><i class="fa-solid fa-box-open"></i><p>You haven't placed any orders yet.</p><a href="products.html" class="btn btn-primary" style="margin-top:1rem">Shop Now</a></div>`;
+        return;
+      }
+
+      el.innerHTML = orders.reverse().map(o => `
+        <div class="order-card">
+          <div class="order-header">
+            <div>
+              <div class="order-id">Order #${o.id}</div>
+              <div class="order-date">${new Date(o.createdAt).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' })}</div>
+            </div>
+            <span class="order-status">${o.status}</span>
+          </div>
+          ${o.items.map(i => `
+            <div class="order-item">
+              <span>${i.name} × ${i.quantity}</span>
+              <span>$${(i.price * i.quantity).toFixed(2)}</span>
+            </div>`).join('')}
+          <div class="order-total">Total: $${o.total.toFixed(2)}</div>
+        </div>
+      `).join('');
+    });
+  </script>
+</body>
+</html>

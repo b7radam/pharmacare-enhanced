@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel | PharmaCare</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --accent: #0d9488; --accent-dark: #0f766e; --sidebar: #0f172a;
+      --sidebar-text: #94a3b8; --sidebar-active: #0d9488;
+      --bg: #f1f5f9; --card: #ffffff; --border: #e2e8f0;
+      --text: #1e293b; --text-light: #64748b;
+      --red: #ef4444; --green: #22c55e; --yellow: #f59e0b;
+    }
+    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    /* Sidebar */
+    .sidebar { width: 240px; background: var(--sidebar); min-height: 100vh; padding: 1.5rem 0; position: fixed; top: 0; left: 0; bottom: 0; overflow-y: auto; z-index: 100; }
+    .sidebar-logo { padding: 0 1.5rem 1.5rem; font-size: 1.2rem; font-weight: 700; color: #fff; border-bottom: 1px solid #1e293b; }
+    .sidebar-logo i { color: var(--accent); margin-right: .5rem; }
+    .sidebar-nav { padding: 1rem 0; }
+    .nav-item { display: flex; align-items: center; gap: .75rem; padding: .75rem 1.5rem; color: var(--sidebar-text); cursor: pointer; transition: all .2s; text-decoration: none; font-size: .95rem; }
+    .nav-item:hover, .nav-item.active { color: #fff; background: rgba(13,148,136,.15); border-left: 3px solid var(--accent); }
+    .nav-item i { width: 18px; }
+    /* Main */
+    .main { margin-left: 240px; padding: 2rem; flex: 1; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+    .topbar h1 { font-size: 1.5rem; }
+    .logout-btn { background: none; border: 1px solid var(--border); padding: .5rem 1rem; border-radius: 8px; cursor: pointer; color: var(--text-light); font-size: .9rem; }
+    .logout-btn:hover { background: var(--red); color: #fff; border-color: var(--red); }
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+    .stat-card { background: var(--card); border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .stat-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 1rem; }
+    .stat-val  { font-size: 2rem; font-weight: 700; }
+    .stat-lbl  { font-size: .85rem; color: var(--text-light); margin-top: .25rem; }
+    /* Sections */
+    .section { background: var(--card); border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 2rem; display: none; }
+    .section.active { display: block; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .section-header h2 { font-size: 1.2rem; }
+    /* Table */
+    .data-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .data-table th { background: var(--bg); padding: .75rem 1rem; text-align: left; font-weight: 600; color: var(--text-light); border-bottom: 2px solid var(--border); }
+    .data-table td { padding: .75rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: #f8fafc; }
+    /* Badges */
+    .badge { padding: .2rem .6rem; border-radius: 99px; font-size: .78rem; font-weight: 600; text-transform: capitalize; }
+    .badge-green  { background: #dcfce7; color: #166534; }
+    .badge-yellow { background: #fef9c3; color: #854d0e; }
+    .badge-red    { background: #fee2e2; color: #991b1b; }
+    .badge-blue   { background: #dbeafe; color: #1d4ed8; }
+    /* Buttons */
+    .btn { padding: .45rem .9rem; border-radius: 8px; border: none; cursor: pointer; font-size: .85rem; font-weight: 600; transition: all .15s; }
+    .btn-primary  { background: var(--accent); color: #fff; }
+    .btn-primary:hover  { background: var(--accent-dark); }
+    .btn-danger   { background: var(--red); color: #fff; }
+    .btn-danger:hover   { opacity: .85; }
+    .btn-outline  { background: none; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover  { background: var(--bg); }
+    /* Form */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-row.single { grid-template-columns: 1fr; }
+    .form-group label { display: block; font-weight: 600; font-size: .85rem; margin-bottom: .35rem; color: var(--text-light); }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: .6rem .9rem; border: 1px solid var(--border); border-radius: 8px; font-size: .9rem; background: #fff;
+    }
+    .form-actions { display: flex; gap: .75rem; margin-top: 1.25rem; }
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200; display: none; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: #fff; border-radius: 12px; padding: 2rem; width: 100%; max-width: 500px; }
+    .modal h3 { margin-bottom: 1.25rem; font-size: 1.1rem; }
+    .modal-close { float: right; background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--text-light); }
+    /* Status select */
+    .status-select { padding: .3rem .6rem; border-radius: 6px; border: 1px solid var(--border); font-size: .85rem; cursor: pointer; }
+    @media (max-width: 768px) {
+      .sidebar { width: 60px; } .sidebar-logo span, .nav-item span { display: none; }
+      .main { margin-left: 60px; padding: 1rem; } .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo"><i class="fa-solid fa-notes-medical"></i> <span>PharmaCare</span></div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" onclick="showSection('dashboard')"><i class="fa-solid fa-chart-line"></i> <span>Dashboard</span></a>
+    <a class="nav-item" onclick="showSection('products')"><i class="fa-solid fa-pills"></i> <span>Products</span></a>
+    <a class="nav-item" onclick="showSection('orders')"><i class="fa-solid fa-box"></i> <span>Orders</span></a>
+    <a class="nav-item" onclick="showSection('users')"><i class="fa-solid fa-users"></i> <span>Users</span></a>
+    <a class="nav-item" href="../index.html"><i class="fa-solid fa-store"></i> <span>View Store</span></a>
+  </nav>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <h1 id="page-title">Dashboard</h1>
+    <button class="logout-btn" onclick="adminLogout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+  </div>
+
+  <!-- ── Dashboard ── -->
+  <section class="section active" id="section-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#dbeafe; color:#1d4ed8;"><i class="fa-solid fa-box"></i></div>
+        <div class="stat-val" id="stat-orders">–</div>
+        <div class="stat-lbl">Total Orders</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#dcfce7; color:#166534;"><i class="fa-solid fa-dollar-sign"></i></div>
+        <div class="stat-val" id="stat-revenue">–</div>
+        <div class="stat-lbl">Total Revenue</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fef9c3; color:#854d0e;"><i class="fa-solid fa-users"></i></div>
+        <div class="stat-val" id="stat-users">–</div>
+        <div class="stat-lbl">Registered Users</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fce7f3; color:#9d174d;"><i class="fa-solid fa-pills"></i></div>
+        <div class="stat-val" id="stat-products">–</div>
+        <div class="stat-lbl">Products</div>
+      </div>
+    </div>
+    <div style="background:var(--card); border-radius:12px; padding:1.5rem; box-shadow:0 1px 3px rgba(0,0,0,.08);">
+      <h2 style="margin-bottom:1rem; font-size:1.1rem;">Recent Orders</h2>
+      <table class="data-table"><thead><tr><th>#</th><th>Customer ID</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody id="recent-orders-body"></tbody></table>
+    </div>
+  </section>
+
+  <!-- ── Products ── -->
+  <section class="section" id="section-products">
+    <div class="section-header">
+      <h2>Products</h2>
+      <button class="btn btn-primary" onclick="openProductModal()"><i class="fa-solid fa-plus"></i> Add Product</button>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>ID</th><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Featured</th><th>Actions</th></tr></thead>
+      <tbody id="products-body"></tbody>
+    </table>
+  </section>
+
+  <!-- ── Orders ── -->
+  <section class="section" id="section-orders">
+    <div class="section-header"><h2>All Orders</h2></div>
+    <table class="data-table">
+      <thead><tr><th>#</th><th>User ID</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody id="orders-body"></tbody>
+    </table>
+  </section>
+
+  <!-- ── Users ── -->
+  <section class="section" id="section-users">
+    <div class="section-header"><h2>Users</h2></div>
+    <table class="data-table">
+      <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead>
+      <tbody id="users-body"></tbody>
+    </table>
+  </section>
+</div>
+
+<!-- Add/Edit Product Modal -->
+<div class="modal-overlay" id="product-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeProductModal()">✕</button>
+    <h3 id="modal-title">Add Product</h3>
+    <input type="hidden" id="edit-id">
+    <div class="form-row">
+      <div class="form-group"><label>Product Name</label><input type="text" id="p-name" placeholder="Vitamin C 1000mg"></div>
+      <div class="form-group"><label>Category</label>
+        <select id="p-category">
+          <option>Vitamins</option><option>Pain Relief</option><option>Supplements</option>
+          <option>Allergy</option><option>First Aid</option><option>Cold & Flu</option>
+          <option>Devices</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Price ($)</label><input type="number" id="p-price" step="0.01" placeholder="9.99"></div>
+      <div class="form-group"><label>Featured</label>
+        <select id="p-featured"><option value="false">No</option><option value="true">Yes</option></select>
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-group"><label>Image URL</label><input type="text" id="p-image" placeholder="https://..."></div>
+    </div>
+    <div class="form-row single">
+      <div class="form-group"><label>Description</label><textarea id="p-desc" rows="3" placeholder="Product description..."></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+      <button class="btn btn-outline" onclick="closeProductModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TOKEN = localStorage.getItem('pharma_token');
+  const USER  = JSON.parse(localStorage.getItem('pharma_user') || '{}');
+
+  if (!TOKEN || USER.role !== 'admin') window.location.href = '../login.html';
+
+  const H = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${TOKEN}` };
+
+  function adminLogout() {
+    localStorage.removeItem('pharma_token');
+    localStorage.removeItem('pharma_user');
+    window.location.href = '../login.html';
+  }
+
+  function showSection(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(`section-${name}`).classList.add('active');
+    document.querySelectorAll('.nav-item')[['dashboard','products','orders','users'].indexOf(name)]?.classList.add('active');
+    document.getElementById('page-title').textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    if (name === 'products') loadProducts();
+    if (name === 'orders')   loadOrders();
+    if (name === 'users')    loadUsers();
+  }
+
+  function statusBadge(s) {
+    const map = { confirmed:'badge-green', processing:'badge-yellow', shipped:'badge-blue', delivered:'badge-green', cancelled:'badge-red' };
+    return `<span class="badge ${map[s] || 'badge-yellow'}">${s}</span>`;
+  }
+
+  // ── Dashboard ────────────────────────────────────────────────
+  async function loadDashboard() {
+    const res  = await fetch('/api/admin/stats', { headers: H });
+    const data = await res.json();
+    document.getElementById('stat-orders').textContent   = data.totalOrders;
+    document.getElementById('stat-revenue').textContent  = '$' + data.totalRevenue.toFixed(2);
+    document.getElementById('stat-users').textContent    = data.totalUsers;
+    document.getElementById('stat-products').textContent = data.totalProducts;
+    document.getElementById('recent-orders-body').innerHTML = (data.recentOrders || []).map(o => `
+      <tr>
+        <td>#${o.id}</td><td>${o.userId}</td>
+        <td>$${o.total.toFixed(2)}</td>
+        <td>${statusBadge(o.status)}</td>
+        <td>${new Date(o.createdAt).toLocaleDateString()}</td>
+      </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#94a3b8">No orders yet</td></tr>';
+  }
+
+  // ── Products ─────────────────────────────────────────────────
+  async function loadProducts() {
+    const res  = await fetch('/api/products');
+    const data = await res.json();
+    document.getElementById('products-body').innerHTML = data.map(p => `
+      <tr>
+        <td>${p.id}</td>
+        <td><img src="${p.image}" style="width:44px;height:44px;object-fit:cover;border-radius:6px;" onerror="this.src='https://placehold.co/44x44'"></td>
+        <td style="font-weight:600">${p.name}</td>
+        <td>${p.category}</td>
+        <td>$${Number(p.price).toFixed(2)}</td>
+        <td>${p.featured ? '<span class="badge badge-green">Yes</span>' : '<span class="badge">No</span>'}</td>
+        <td style="display:flex;gap:.5rem;">
+          <button class="btn btn-outline" onclick='editProduct(${JSON.stringify(p).replace(/'/g,"\\'")})'><i class="fa-solid fa-pen"></i></button>
+          <button class="btn btn-danger"  onclick="deleteProduct(${p.id})"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>`).join('');
+  }
+
+  function openProductModal(p = null) {
+    document.getElementById('edit-id').value    = p?.id || '';
+    document.getElementById('p-name').value     = p?.name || '';
+    document.getElementById('p-price').value    = p?.price || '';
+    document.getElementById('p-image').value    = p?.image || '';
+    document.getElementById('p-desc').value     = p?.description || '';
+    document.getElementById('p-featured').value = p?.featured ? 'true' : 'false';
+    document.getElementById('modal-title').textContent = p ? 'Edit Product' : 'Add Product';
+    if (p) { const sel = document.getElementById('p-category'); for (let o of sel.options) if (o.value === p.category) { o.selected = true; break; } }
+    document.getElementById('product-modal').classList.add('open');
+  }
+
+  function editProduct(p) { openProductModal(p); }
+  function closeProductModal() { document.getElementById('product-modal').classList.remove('open'); }
+
+  async function saveProduct() {
+    const id = document.getElementById('edit-id').value;
+    const body = {
+      name:        document.getElementById('p-name').value,
+      category:    document.getElementById('p-category').value,
+      price:       parseFloat(document.getElementById('p-price').value),
+      image:       document.getElementById('p-image').value,
+      description: document.getElementById('p-desc').value,
+      featured:    document.getElementById('p-featured').value === 'true',
+    };
+    const url    = id ? `/api/admin/products/${id}` : '/api/admin/products';
+    const method = id ? 'PUT' : 'POST';
+    const res    = await fetch(url, { method, headers: H, body: JSON.stringify(body) });
+    if (res.ok) { closeProductModal(); loadProducts(); }
+    else { const d = await res.json(); alert(d.error); }
+  }
+
+  async function deleteProduct(id) {
+    if (!confirm('Delete this product?')) return;
+    await fetch(`/api/admin/products/${id}`, { method: 'DELETE', headers: H });
+    loadProducts();
+  }
+
+  // ── Orders ───────────────────────────────────────────────────
+  async function loadOrders() {
+    const res  = await fetch('/api/admin/orders', { headers: H });
+    const data = await res.json();
+    document.getElementById('orders-body').innerHTML = data.reverse().map(o => `
+      <tr>
+        <td>#${o.id}</td><td>${o.userId}</td>
+        <td>${o.items?.length || 0} item(s)</td>
+        <td>$${o.total.toFixed(2)}</td>
+        <td>
+          <select class="status-select" onchange="updateStatus(${o.id}, this.value)">
+            ${['confirmed','processing','shipped','delivered','cancelled'].map(s =>
+              `<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </td>
+        <td>${new Date(o.createdAt).toLocaleDateString()}</td>
+      </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#94a3b8">No orders yet</td></tr>';
+  }
+
+  async function updateStatus(id, status) {
+    await fetch(`/api/admin/orders/${id}/status`, { method: 'PUT', headers: H, body: JSON.stringify({ status }) });
+  }
+
+  // ── Users ────────────────────────────────────────────────────
+  async function loadUsers() {
+    const res  = await fetch('/api/admin/users', { headers: H });
+    const data = await res.json();
+    document.getElementById('users-body').innerHTML = data.map(u => `
+      <tr>
+        <td>${u.id}</td><td>${u.name}</td><td>${u.email}</td>
+        <td><span class="badge ${u.role==='admin'?'badge-blue':'badge-green'}">${u.role}</span></td>
+        <td>${new Date(u.createdAt).toLocaleDateString()}</td>
+        <td>${u.role !== 'admin' ? `<button class="btn btn-danger" onclick="deleteUser(${u.id})"><i class="fa-solid fa-trash"></i></button>` : '–'}</td>
+      </tr>`).join('');
+  }
+
+  async function deleteUser(id) {
+    if (!confirm('Delete this user?')) return;
+    await fetch(`/api/admin/users/${id}`, { method: 'DELETE', headers: H });
+    loadUsers();
+  }
+
+  // Initial load
+  loadDashboard();
+</script>
+</body>
+</html>

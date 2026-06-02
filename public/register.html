@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | PharmaCare</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .auth-container { max-width: 440px; margin: 4rem auto; padding: 2.5rem; background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .auth-container h1 { font-size: 1.75rem; margin-bottom: 0.5rem; }
+    .auth-container p  { color: var(--text-light); margin-bottom: 2rem; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-label { display:block; font-weight:600; margin-bottom:.4rem; }
+    .form-control { width:100%; padding:.7rem 1rem; border:1px solid var(--border-color); border-radius:var(--radius); font-size:1rem; }
+    .error-msg   { color:#e53e3e; background:#fff5f5; border:1px solid #feb2b2; padding:.75rem 1rem; border-radius:var(--radius); margin-bottom:1rem; display:none; }
+    .success-msg { color:#276749; background:#f0fff4; border:1px solid #9ae6b4; padding:.75rem 1rem; border-radius:var(--radius); margin-bottom:1rem; display:none; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container nav-container">
+      <a href="index.html" class="logo"><i class="fa-solid fa-notes-medical"></i> PharmaCare</a>
+      <nav><ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html">Products</a></li>
+      </ul></nav>
+      <a href="cart.html" class="cart-icon"><i class="fa-solid fa-cart-shopping fa-lg"></i><span id="cart-count" class="cart-count" style="display:none">0</span></a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="auth-container">
+      <h1><i class="fa-solid fa-user-plus"></i> Create Account</h1>
+      <p>Join PharmaCare to track orders and checkout faster.</p>
+      <div class="error-msg"   id="error-msg"></div>
+      <div class="success-msg" id="success-msg"></div>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="name" class="form-control" placeholder="John Doe">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="email" class="form-control" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password <span style="font-weight:400; color:var(--text-light)">(min 6 characters)</span></label>
+        <input type="password" id="password" class="form-control" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary" id="reg-btn" onclick="doRegister()" style="width:100%; font-size:1rem; padding:.9rem;">
+        Create Account
+      </button>
+      <p style="text-align:center; margin-top:1.5rem; color:var(--text-light);">
+        Already have an account? <a href="login.html" style="color:var(--accent); font-weight:600;">Login</a>
+      </p>
+    </div>
+  </main>
+
+  <script src="js/products.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    if (isLoggedIn()) window.location.href = 'index.html';
+
+    async function doRegister() {
+      const name     = document.getElementById('name').value.trim();
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const errEl    = document.getElementById('error-msg');
+      const sucEl    = document.getElementById('success-msg');
+      const btn      = document.getElementById('reg-btn');
+      errEl.style.display = 'none';
+      sucEl.style.display = 'none';
+
+      if (!name || !email || !password) {
+        errEl.textContent = 'Please fill in all fields.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      btn.textContent = 'Creating account...';
+      btn.disabled = true;
+
+      const res  = await fetch('/api/auth/register', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ name, email, password }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        errEl.textContent = data.error || 'Registration failed.';
+        errEl.style.display = 'block';
+        btn.textContent = 'Create Account';
+        btn.disabled = false;
+        return;
+      }
+
+      localStorage.setItem('pharma_token', data.token);
+      localStorage.setItem('pharma_user',  JSON.stringify(data.user));
+      sucEl.textContent = 'Account created! Redirecting...';
+      sucEl.style.display = 'block';
+      setTimeout(() => window.location.href = 'index.html', 1000);
+    }
+  </script>
+</body>
+</html>

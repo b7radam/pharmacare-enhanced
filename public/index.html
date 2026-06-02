@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PharmaCare - Your Trusted Online Pharmacy">
+    <title>PharmaCare | Home</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Font Awesome for standard icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Header / Navigation -->
+    <header class="header">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-notes-medical"></i> PharmaCare
+            </a>
+            
+            <div class="search-bar">
+                <input type="search" placeholder="Search medicines & health products..." aria-label="Search products">
+                <button aria-label="Submit Search" style="background:none; border:none; color:var(--text-light); cursor:pointer;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </div>
+
+            <nav aria-label="Main Navigation">
+                <ul class="nav-links">
+                    <li><a href="index.html" class="active">Home</a></li>
+                    <li><a href="products.html">Products</a></li>
+                </ul>
+            </nav>
+
+            <a href="cart.html" class="cart-icon" aria-label="Shopping Cart">
+                <i class="fa-solid fa-cart-shopping fa-lg" style="color: var(--text-color);"></i>
+                <span id="cart-count" class="cart-count" style="display: none;">0</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <h1>Health Delivered to Your Doorstep</h1>
+                <p>Browse our extensive catalog of medicines, vitamins, and healthcare products with fast, reliable shipping directly to you.</p>
+                <a href="products.html" class="btn btn-primary">
+                    Shop Now <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- Featured Products Section -->
+        <section class="container" aria-labelledby="featured-heading">
+            <h2 id="featured-heading" class="section-title">Featured Products</h2>
+            <div id="featured-products" class="product-grid">
+                <!-- Products dynamically injected via JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div>
+                <div class="logo" style="margin-bottom: 1rem;">
+                    <i class="fa-solid fa-notes-medical"></i> PharmaCare
+                </div>
+                <p style="color: var(--text-light);">Your trusted partner in health and wellness. Providing quality care from the comfort of your home.</p>
+            </div>
+            <div>
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="products.html">All Products</a></li>
+                    <li><a href="cart.html">Shopping Cart</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3>Categories</h3>
+                <ul>
+                    <li><a href="products.html?category=Vitamins">Vitamins & Supplements</a></li>
+                    <li><a href="products.html?category=Pain%20Relief">Pain Relief</a></li>
+                    <li><a href="products.html?category=First%20Aid">First Aid</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 PharmaCare. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/products.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Load only featured products on the homepage
+        document.addEventListener('DOMContentLoaded', async () => {
+            updateNav();
+            await loadProducts();
+            const grid = document.getElementById('featured-products');
+            const featured = await fetchFeatured();
+            grid.innerHTML = featured.slice(0, 4).map(createProductCard).join('');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | PharmaCare</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .detail-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            margin: 4rem auto;
+            background: var(--bg-color);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+        }
+        .detail-image {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            background: #fff;
+        }
+        .detail-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .detail-category {
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        .detail-title {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+        .detail-price {
+            font-size: 2rem;
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+        .detail-desc {
+            font-size: 1.125rem;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        .qty-selector {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .qty-selector input {
+            width: 80px;
+            text-align: center;
+            font-size: 1.125rem;
+        }
+        @media (max-width: 768px) {
+            .detail-layout {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+                padding: 1rem;
+            }
+            .detail-title { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-notes-medical"></i> PharmaCare
+            </a>
+            <nav aria-label="Main Navigation">
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="products.html">Products</a></li>
+                </ul>
+            </nav>
+            <a href="cart.html" class="cart-icon" aria-label="Shopping Cart">
+                <i class="fa-solid fa-cart-shopping fa-lg" style="color: var(--text-color);"></i>
+                <span id="cart-count" class="cart-count" style="display: none;">0</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="product-detail-container">
+            <!-- Details dynamically injected -->
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-content">
+            <div>
+                <div class="logo" style="margin-bottom: 1rem;">
+                    <i class="fa-solid fa-notes-medical"></i> PharmaCare
+                </div>
+                <p style="color: var(--text-light);">Your trusted partner in health and wellness. Providing quality care from the comfort of your home.</p>
+            </div>
+            <div>
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="products.html">All Products</a></li>
+                    <li><a href="cart.html">Shopping Cart</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3>Categories</h3>
+                <ul>
+                    <li><a href="products.html?category=Vitamins">Vitamins & Supplements</a></li>
+                    <li><a href="products.html?category=Pain%20Relief">Pain Relief</a></li>
+                    <li><a href="products.html?category=First%20Aid">First Aid</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 PharmaCare. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/products.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            updateNav();
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = parseInt(urlParams.get('id'));
+            const container = document.getElementById('product-detail-container');
+
+            if (!productId) {
+                container.innerHTML = '<div style="text-align:center; padding: 4rem;"><h2 style="margin-bottom:1rem;">Product not found.</h2><a href="products.html" class="btn btn-primary">Go back to products</a></div>';
+                return;
+            }
+
+            await loadProducts();
+            const product = await fetchProduct(productId);
+
+            if (!product) {
+                container.innerHTML = '<div style="text-align:center; padding: 4rem;"><h2 style="margin-bottom:1rem;">Product not found.</h2><a href="products.html" class="btn btn-primary">Go back to products</a></div>';
+                return;
+            }
+
+            document.title = `${product.name} | PharmaCare`;
+
+            container.innerHTML = `
+                <div class="detail-layout">
+                    <div>
+                        <img src="${product.image}" alt="${product.name}" class="detail-image">
+                    </div>
+                    <div class="detail-info">
+                        <span class="detail-category">${product.category}</span>
+                        <h1 class="detail-title">${product.name}</h1>
+                        <div class="detail-price">$${product.price.toFixed(2)}</div>
+                        <p class="detail-desc">${product.description}</p>
+                        
+                        <div class="qty-selector">
+                            <label for="quantity" class="form-label" style="margin:0;">Quantity:</label>
+                            <input type="number" id="quantity" class="form-control" value="1" min="1" max="10">
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="addMultipleToCart(${product.id})" style="font-size: 1.125rem; padding: 1rem 2rem;">
+                            <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+
+        function addMultipleToCart(productId) {
+            const qtyInput = document.getElementById('quantity');
+            const qty = parseInt(qtyInput.value) || 1;
+            
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                existingItem.quantity += qty;
+            } else {
+                cart.push({ ...product, quantity: qty });
+            }
+
+            saveCart();
+            alert(`${qty} x ${product.name} has been added to your cart.`);
+        }
+    </script>
+</body>
+</html>
